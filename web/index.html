@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <title>cdr_busking</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="hidden">
+    <div class="panel">
+      <header>
+        <div class="title" data-i18n="title">Busking</div>
+        <div class="hint" data-i18n="quit_hint">ESC to stop playing</div>
+      </header>
+      <div class="stage">
+        <div class="side stats">
+          <div class="stat"><span data-i18n="score">Score</span><b id="score">0</b></div>
+          <div class="stat"><span data-i18n="combo">Combo</span><b id="combo">0</b></div>
+          <div class="stat"><span data-i18n="crowd">Crowd</span><b id="crowd">0</b></div>
+          <div class="stat accent"><span data-i18n="tips_est">Tips so far</span><b id="tips">$0</b></div>
+        </div>
+        <div class="lanes" id="lanes" dir="ltr">
+          <div class="lane" data-lane="0"><div class="key">D</div></div>
+          <div class="lane" data-lane="1"><div class="key">F</div></div>
+          <div class="lane" data-lane="2"><div class="key">J</div></div>
+          <div class="lane" data-lane="3"><div class="key">K</div></div>
+          <div class="hitline"></div>
+          <div id="judge" class="judge"></div>
+          <div id="banner" class="banner"></div>
+        </div>
+        <div class="side progress-wrap">
+          <div class="progress"><div id="progress"></div></div>
+        </div>
+      </div>
+    </div>
+    <div id="popups"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
