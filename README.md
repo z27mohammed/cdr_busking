@@ -53,6 +53,13 @@ Registrations are dropped automatically when your resource stops. Re-register in
 
 **Client exports**: `exports.cdr_busking:StartBusking(instrument, { chart = { { t = 0, lane = 0 }, { t = 500, lane = 2 } } })` (fixed chart: ms from the first note, lanes 0-3, must fit `Config.Song.duration`) · `exports.cdr_busking:IsBusking()`.
 
+## More from Cedar Scripts
+Want more? **Busking Pro** is the paid upgrade for this script: bands, rhythm charts and a leaderboard (requires this free `cdr_busking` as its base). Full store: https://cedarscripts.gumroad.com
+
+- [Excavation](https://cedarscripts.gumroad.com/l/cdr-excavation): €22.99
+- [Paparazzi](https://cedarscripts.gumroad.com/l/cdr-paparazzi): €17.99
+- [Busking Pro](https://cedarscripts.gumroad.com/l/cdr-busking-pro): €7.99
+
 ## Support
 Made by Cedar Scripts
 
