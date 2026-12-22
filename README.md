@@ -54,11 +54,16 @@ Registrations are dropped automatically when your resource stops. Re-register in
 **Client exports**: `exports.cdr_busking:StartBusking(instrument, { chart = { { t = 0, lane = 0 }, { t = 500, lane = 2 } } })` (fixed chart: ms from the first note, lanes 0-3, must fit `Config.Song.duration`) · `exports.cdr_busking:IsBusking()`.
 
 ## More from Cedar Scripts
-Want more? **Busking Pro** is the paid upgrade for this script: bands, rhythm charts and a leaderboard (requires this free `cdr_busking` as its base). Full store: https://cedarscripts.gumroad.com
+**Busking Pro** is the paid upgrade for this script: bands, rhythm charts and a leaderboard. It needs this free `cdr_busking` as its base.
 
-- [Excavation](https://cedarscripts.gumroad.com/l/cdr-excavation): €22.99
-- [Paparazzi](https://cedarscripts.gumroad.com/l/cdr-paparazzi): €17.99
-- [Busking Pro](https://cedarscripts.gumroad.com/l/cdr-busking-pro): €7.99
+- [HUD Pro](https://cedarscripts.gumroad.com/l/cdr-hud-pro), €19.99: HUD that players rearrange by dragging, with a server default and locks
+- [Cedar UI](https://cedarscripts.gumroad.com/l/cdr-ui), €19.99: notifications, menus, dialogs, progress and 8 skill checks in 6 themes
+- [Cedar Arcade](https://cedarscripts.gumroad.com/l/cdr-arcade), €24.99: 8 original arcade games on cabinets you place, with tickets and tournaments
+- [Excavation](https://cedarscripts.gumroad.com/l/cdr-excavation), €22.99: co-op archaeology job
+- [Paparazzi](https://cedarscripts.gumroad.com/l/cdr-paparazzi), €17.99: celebrity photo job
+- [Busking Pro](https://cedarscripts.gumroad.com/l/cdr-busking-pro), €7.99: bands, rhythm charts and a leaderboard for `cdr_busking`
+
+Full store: https://cedarscripts.gumroad.com
 
 ## Support
 Made by Cedar Scripts
