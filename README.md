@@ -1,4 +1,4 @@
-# cdr_busking — Street Busking for FiveM
+# cdr_busking: free FiveM street busking script for Qbox, QBCore and ESX
 > **Public beta (v1.0.0-beta).** Tested server-side on Qbox, QBCore and ESX; please report anything odd (clips welcome) in our Discord: https://discord.gg/N7MJxzhPAS. Bug reports get a fix within 24 h.
 
 Grab a guitar, find a busy corner and play. Hit the notes in a rhythm minigame, draw a crowd of passers-by and earn tips. Other players can tip you too.
@@ -21,6 +21,8 @@ Grab a guitar, find a busy corner and play. Hit the notes in a rhythm minigame, 
 - `/busk [instrument]` command and/or usable items
 
 ## Install
+**[Download cdr_busking.zip](https://github.com/z27mohammed/cdr_busking/releases/download/v1.0.0-beta/cdr_busking.zip)** and unpack it.
+
 1. Drop `cdr_busking` in your resources and `ensure cdr_busking` **after** your framework, ox_lib and ox_target.
 2. Language: `setr ox:locale "en"` (or `it`, `ar`) in server.cfg.
 3. (Optional) items: copy `images/*.png` to `ox_inventory/web/images/` and add to ox_inventory `data/items.lua`:
