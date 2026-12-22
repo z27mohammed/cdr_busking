@@ -3,6 +3,10 @@
 
 Grab a guitar, find a busy corner and play. Hit the notes in a rhythm minigame, draw a crowd of passers-by and earn tips. Other players can tip you too.
 
+<p><img src=".github/media/minigame.png" width="49%" alt="Rhythm minigame"> <img src=".github/media/minigame-arabic.png" width="49%" alt="Rhythm minigame, Arabic, right to left"></p>
+
+*UI renders: English and Arabic.*
+
 - **Frameworks:** Qbox, QBCore, ESX (auto-detected)
 - **Languages:** English, Italiano, العربية (full RTL layout; works with any keyboard layout)
 - **Dependencies:** [ox_lib](https://github.com/overextended/ox_lib) · optional [ox_target](https://github.com/overextended/ox_target) for player tips
@@ -56,6 +60,7 @@ Registrations are dropped automatically when your resource stops. Re-register in
 ## More from Cedar Scripts
 **Busking Pro** is the paid upgrade for this script: bands, rhythm charts and a leaderboard. It needs this free `cdr_busking` as its base.
 
+- **Free:** [cdr_loading](https://github.com/z27mohammed/cdr_loading), a loading screen you can play
 - [HUD Pro](https://cedarscripts.gumroad.com/l/cdr-hud-pro), €19.99: HUD that players rearrange by dragging, with a server default and locks
 - [Cedar UI](https://cedarscripts.gumroad.com/l/cdr-ui), €19.99: notifications, menus, dialogs, progress and 8 skill checks in 6 themes
 - [Cedar Arcade](https://cedarscripts.gumroad.com/l/cdr-arcade), €24.99: 8 original arcade games on cabinets you place, with tickets and tournaments
@@ -64,9 +69,6 @@ Registrations are dropped automatically when your resource stops. Re-register in
 - [Busking Pro](https://cedarscripts.gumroad.com/l/cdr-busking-pro), €7.99: bands, rhythm charts and a leaderboard for `cdr_busking`
 
 Full store: https://cedarscripts.gumroad.com
-
-## Support
-Made by Cedar Scripts
 
 ## Support
 Discord: https://discord.gg/N7MJxzhPAS (#support, #bug-reports). English, Italiano, العربية.
