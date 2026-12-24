@@ -39,6 +39,20 @@ local function clearSession(src)
     Player(src).state:set('cdrBusking', nil, true)
 end
 
+-- Whole number from a client. NaN and infinity count as 0: NaN passes every < and > check.
+local function whole(v)
+    v = tonumber(v) or 0
+    if v ~= v or v == math.huge or v == -math.huge then return 0 end
+    return math.floor(v)
+end
+
+-- The case is deleted when the song ends, so nothing else may be registered as one
+local function isCase(ent)
+    local model = GetEntityModel(ent) & 0xffffffff
+    return model == joaat(Config.Case.model) & 0xffffffff
+        or model == joaat(Config.Case.fallback or 'prop_ld_case_01') & 0xffffffff
+end
+
 -- Upper bound of notes a chart can contain (2 notes per beat max)
 local function maxNotes()
     return math.ceil(Config.Song.duration * Config.Song.bpm / 60 * 2)
@@ -72,14 +86,26 @@ lib.callback.register('cdr_busking:start', function(src, instrument)
     return true, math.random(1, 2147483646)
 end)
 
+-- The client reports the case the moment it exists for him; it can reach the server a little later
+local function waitForEntity(netId)
+    for _ = 1, 20 do
+        local ent = NetworkGetEntityFromNetworkId(netId)
+        if ent ~= 0 and DoesEntityExist(ent) then return ent end
+        Wait(100)
+    end
+end
+
 -- Client spawned the case; server owns the tipping link
 RegisterNetEvent('cdr_busking:registerCase', function(netId)
     local src = source
     local s = sessions[src]
-    if not s or s.caseNet or type(netId) ~= 'number' then return end
-    local ent = NetworkGetEntityFromNetworkId(netId)
-    if ent == 0 or not DoesEntityExist(ent) then return end
+    if not s or s.caseNet or s.caseWait or type(netId) ~= 'number' then return end
+    s.caseWait = true
+    local ent = waitForEntity(netId)
+    s.caseWait = nil
+    if not ent or sessions[src] ~= s then return end   -- never came, or the song is over
     if #(GetEntityCoords(ent) - s.coords) > 3.0 then return end
+    if not isCase(ent) or Entity(ent).state.cdrBusker then return end   -- a case, and not someone else's
     s.caseNet = netId
     Entity(ent).state:set('cdrBusker', src, true)
 end)
@@ -98,10 +124,10 @@ lib.callback.register('cdr_busking:finish', function(src, result)
     if elapsed < Config.Song.duration - 2 then return false, 'early' end
     if moved > Config.MaxMoveDistance then return false, 'moved' end
 
-    local perfect = math.floor(tonumber(result.perfect) or 0)
-    local good = math.floor(tonumber(result.good) or 0)
-    local miss = math.floor(tonumber(result.miss) or 0)
-    local crowd = math.floor(tonumber(result.crowd) or 0)
+    local perfect = whole(result.perfect)
+    local good = whole(result.good)
+    local miss = whole(result.miss)
+    local crowd = whole(result.crowd)
     local total = perfect + good + miss
     if perfect < 0 or good < 0 or miss < 0 or total == 0 or total > maxNotes() then return false, 'invalid' end
     crowd = math.max(0, math.min(crowd, Config.Crowd.max))
@@ -133,7 +159,7 @@ end)
 
 lib.callback.register('cdr_busking:tip', function(src, caseNet, amount)
     if not Config.PlayerTips.enabled then return false end
-    amount = math.floor(tonumber(amount) or 0)
+    amount = whole(amount)
     if amount < Config.PlayerTips.min or amount > Config.PlayerTips.max then return false, 'amount' end
 
     local ent = NetworkGetEntityFromNetworkId(caseNet or 0)

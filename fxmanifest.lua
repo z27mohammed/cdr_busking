@@ -5,7 +5,7 @@ lua54 'yes'
 name 'cdr_busking'
 author 'Cedar Scripts'
 description 'Street busking: play an instrument, hit the rhythm, draw a crowd, earn tips. QBCore / Qbox / ESX. EN / IT / AR. Support: discord.gg/N7MJxzhPAS'
-version '1.0.0-beta'
+version '1.0.1'
 license 'MIT'
 
 dependencies {

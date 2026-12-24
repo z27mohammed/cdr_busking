@@ -1,5 +1,5 @@
 # cdr_busking: free FiveM street busking script for Qbox, QBCore and ESX
-> **Public beta (v1.0.0-beta).** Tested server-side on Qbox, QBCore and ESX; please report anything odd (clips welcome) in our Discord: https://discord.gg/N7MJxzhPAS. Bug reports get a fix within 24 h.
+> **Version 1.0.1, please update:** it closes three holes a cheater could use (see the changelog). Tested server-side on Qbox, QBCore and ESX; please report anything odd (clips welcome) in our Discord: https://discord.gg/N7MJxzhPAS. Bug reports get a fix within 24 h.
 
 Grab a guitar, find a busy corner and play. Hit the notes in a rhythm minigame, draw a crowd of passers-by and earn tips. Other players can tip you too.
 
@@ -21,7 +21,7 @@ Grab a guitar, find a busy corner and play. Hit the notes in a rhythm minigame, 
 - `/busk [instrument]` command and/or usable items
 
 ## Install
-**[Download cdr_busking.zip](https://github.com/z27mohammed/cdr_busking/releases/download/v1.0.0-beta/cdr_busking.zip)** and unpack it.
+**[Download cdr_busking.zip](https://github.com/z27mohammed/cdr_busking/releases/download/v1.0.1/cdr_busking.zip)** and unpack it.
 
 1. Drop `cdr_busking` in your resources and `ensure cdr_busking` **after** your framework, ox_lib and ox_target.
 2. Language: `setr ox:locale "en"` (or `it`, `ar`) in server.cfg.
@@ -77,4 +77,5 @@ Full store: https://cedarscripts.gumroad.com
 Discord: https://discord.gg/N7MJxzhPAS (#support, #bug-reports). English, Italiano, العربية.
 
 ## Changelog
+- 1.0.1 (2026-12-24): security update. A modified client could send an invalid number to get the highest payout for a song or to get past the limits for player tips, and could have a nearby object such as a car deleted. Also fixed: tips could fail for a whole song when the case reached the server a moment late. Only `server/main.lua` and the version number changed; your config and locales stay as they are.
 - 1.0.0-beta (2026-12-02): first public release.
