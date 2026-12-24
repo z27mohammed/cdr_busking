@@ -62,6 +62,7 @@ Registrations are dropped automatically when your resource stops. Re-register in
 ## More from Cedar Scripts
 **Busking Pro** is the paid upgrade for this script: bands, rhythm charts and a leaderboard. It needs this free `cdr_busking` as its base.
 
+- **Free:** [cdr_fireworks](https://github.com/z27mohammed/cdr_fireworks), firework show designer with a New Year countdown. **[Try it in your browser](https://z27mohammed.github.io/cedar-demos/fireworks/)**
 - **Free:** [cdr_loading](https://github.com/z27mohammed/cdr_loading), a loading screen you can play
 - [HUD Pro](https://cedarscripts.gumroad.com/l/cdr-hud-pro), €19.99: HUD that players rearrange by dragging, with a server default and locks. **[Try it in your browser](https://z27mohammed.github.io/cedar-demos/hud-pro/)**
 - [Cedar UI](https://cedarscripts.gumroad.com/l/cdr-ui), €19.99: notifications, menus, dialogs, progress and 8 skill checks in 6 themes. **[Try it in your browser](https://z27mohammed.github.io/cedar-demos/ui/)**
