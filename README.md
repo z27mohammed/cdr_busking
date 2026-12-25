@@ -7,7 +7,7 @@ Grab a guitar, find a busy corner and play. Hit the notes in a rhythm minigame, 
 
 *UI renders: English and Arabic.*
 
-**Want bands, ranks and full rhythm charts?** That is Busking Pro, the paid add-on for this script: [play a song in your browser](https://z27mohammed.github.io/cedar-demos/busking/).
+**Want bands, six hand-made songs and player levels?** That is Busking Pro, the paid add-on for this script: [play a song in your browser](https://z27mohammed.github.io/cedar-demos/busking/).
 
 - **Frameworks:** Qbox, QBCore, ESX (auto-detected)
 - **Languages:** English, Italiano, العربية (full RTL layout; works with any keyboard layout)
