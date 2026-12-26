@@ -31,5 +31,19 @@
   "tip_failed": "Non è stato possibile lasciare la mancia.",
   "amount": "Importo non valido.",
   "broke": "Non hai abbastanza contanti.",
-  "cmd_help": "Suona uno strumento per strada e guadagna mance"
+  "cmd_help": "Suona uno strumento per strada e guadagna mance",
+  "cmd_volume": "Volume degli artisti di strada intorno a te, da 0 a 100",
+  "volume_now": "Volume degli artisti: %s su 100. Per cambiarlo scrivi %s 50",
+  "volume_set": "Volume degli artisti impostato a %s su 100.",
+  "choose_title": "Cosa vuoi suonare?",
+  "choose_hint": "Ogni volta un brano nuovo.",
+  "choose_quit": "ESC per uscire",
+  "style_any": "Sorprendimi",
+  "style_ballad": "Ballata",
+  "style_folk": "Folk",
+  "style_rumba": "Rumba",
+  "in_a_row": "di fila",
+  "lost_song": "Hai perso il filo. Prendi due note di fila per rientrare.",
+  "time_left": "Tempo rimasto",
+  "no_tips": "Niente mance stavolta."
 }

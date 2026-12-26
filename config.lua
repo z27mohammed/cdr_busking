@@ -3,8 +3,10 @@ Config = {}
 -- Language comes from ox_lib: `setr ox:locale "en"` / "it" / "ar" in server.cfg.
 
 Config.Command = 'busk'           -- /busk [instrument]  (set false to disable the command)
+Config.VolumeCommand = 'buskvolume'   -- /buskvolume 0-100: every player sets how loud he hears buskers (false = no command)
 Config.UseItems = true            -- register usable items (see README for ox_inventory item snippet)
 Config.AccentColor = '#e8b04b'    -- UI accent colour
+Config.UpdateCheck = true         -- one line in the server console when a newer version is on GitHub
 
 Config.Instruments = {
     guitar = {
@@ -32,6 +34,18 @@ Config.Instruments = {
 }
 Config.DefaultInstrument = 'guitar'
 
+-- Players near a busker hear the song too
+Config.Hearing = {
+    enabled = true,
+    range = 30.0,         -- metres
+    volume = 0.8,         -- 0..1, for everybody; players set their own with the volume command
+    max = 3,              -- how many buskers (or bands) one player hears at the same time
+}
+
+-- Every song is written new in one of these styles
+Config.Styles = { 'ballad', 'folk', 'rumba' }
+Config.ChooseStyle = true          -- ask the player for the style before he plays (false = a random one)
+
 -- Open case on the ground in front of the busker (other players tip into it via ox_target)
 Config.Case = {
     model = 'sf_prop_sf_guitar_case_01a',   -- needs game build 2545+ (The Contract); falls back below
@@ -41,8 +55,8 @@ Config.Case = {
 
 Config.Song = {
     duration = 45,        -- seconds
-    bpm = 104,
-    density = 0.55,       -- 0..1, chance of a note on each half beat
+    speed = 1.0,          -- 0.5..2, faster or slower than the style is written
+    notes = 1.0,          -- 0.3..1.8, fewer or more notes to hit
     keys = { 'D', 'F', 'J', 'K' },
 }
 

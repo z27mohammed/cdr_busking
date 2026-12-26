@@ -31,5 +31,19 @@
   "tip_failed": "Couldn't leave a tip.",
   "amount": "Invalid amount.",
   "broke": "You don't have enough cash.",
-  "cmd_help": "Play an instrument on the street for tips"
+  "cmd_help": "Play an instrument on the street for tips",
+  "cmd_volume": "Volume of the buskers around you, 0 to 100",
+  "volume_now": "Busker volume: %s of 100. To change it, type %s 50",
+  "volume_set": "Busker volume set to %s of 100.",
+  "choose_title": "What do you want to play?",
+  "choose_hint": "Every song is a new one.",
+  "choose_quit": "ESC to leave",
+  "style_any": "Surprise me",
+  "style_ballad": "Ballad",
+  "style_folk": "Folk",
+  "style_rumba": "Rumba",
+  "in_a_row": "in a row",
+  "lost_song": "You lost the song. Hit two notes in a row to get back in.",
+  "time_left": "Time left",
+  "no_tips": "No tips this time."
 }

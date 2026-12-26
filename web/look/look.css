@@ -1,0 +1,73 @@
+/* The open guitar case. Every colour and every size of the look is in this block, places inside the case are in case.js. */
+@font-face { font-family: "Reem Kufi"; src: url("font/ReemKufi.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
+:root {
+  --u: calc(.3px + min(100vh / 1080, 100vw / 1500) * .6);   /* one unit of the case: .7 px at 720p, .9 px at 1080p, 1.1 px at 1440p */
+  --floor: 140;                                              /* units from the middle of the wells to the lower edge of the screen */
+  --text: 20.5; --key: 32; --money: 42; --word: 28;           /* letters, in units */
+  --ivory: #f6ead6; --ink: #3a2413; --paper: #ecdcbb;
+  --leather: #38251b; --stitch: #c79a5b; --shade: rgba(20, 8, 12, .88);
+  --accent: #e8b04b;                                         /* Config.AccentColor */
+  --soft: #ffd98f;                                           /* the same, mixed with ivory by look.js so that it can always be read */
+}
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+#busk, #busk * { box-sizing: border-box; margin: 0; }
+#busk {
+  position: fixed; left: 50%; bottom: calc(var(--floor) * var(--u)); width: 0; height: 0;
+  color: var(--ivory); font: 600 calc(var(--text) * var(--u))/1.15 "Reem Kufi", "Segoe UI", "Microsoft YaHei", sans-serif; word-spacing: .12em;
+  user-select: none; pointer-events: none; animation: bring .28s ease-out;
+}
+#busk[hidden], #busk [hidden] { display: none; }
+#busk > * { position: absolute; }
+#busk canvas, #busk svg, #busk img { display: block; max-width: none; }
+@keyframes bring { from { opacity: 0; transform: translateY(calc(40 * var(--u))); } }
+
+.busk-cord { overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.busk-cord path:nth-child(1) { stroke: var(--accent); stroke-width: 12; opacity: .35; }
+.busk-cord path:nth-child(2) { stroke: var(--accent); stroke-width: 6; }
+[data-lost] .busk-cord { opacity: .4; }
+.busk-cord path:nth-child(3) { stroke: var(--soft); stroke-width: 3.4; }
+
+/* The listeners */
+.busk-shoes img { position: absolute; width: calc(112 * var(--u)); height: calc(124 * var(--u)); opacity: 0; transition: opacity .3s, transform .3s ease-out; }
+.busk-shoes img.here { opacity: 1; }
+.busk-more { left: calc(572 * var(--u)); top: calc(-108 * var(--u)); font-weight: 700; font-size: calc(34 * var(--u)); direction: ltr; }
+/* Words that lie on the street need an outline of their own: it can be night or noon there */
+.busk-more, .busk-tip { text-shadow: calc(3 * var(--u)) calc(0 * var(--u)) 0 var(--ink), calc(2.1 * var(--u)) calc(2.1 * var(--u)) 0 var(--ink), calc(0 * var(--u)) calc(3 * var(--u)) 0 var(--ink), calc(-2.1 * var(--u)) calc(2.1 * var(--u)) 0 var(--ink), calc(-3 * var(--u)) calc(0 * var(--u)) 0 var(--ink), calc(-2.1 * var(--u)) calc(-2.1 * var(--u)) 0 var(--ink), calc(-0 * var(--u)) calc(-3 * var(--u)) 0 var(--ink), calc(2.1 * var(--u)) calc(-2.1 * var(--u)) 0 var(--ink), 0 0 calc(9 * var(--u)) var(--shade); }
+
+/* The wells and what is written in them */
+.busk-wells { direction: ltr; }
+.busk-wells div { position: absolute; width: calc(84 * var(--u)); height: calc(84 * var(--u)); transform: translate(-50%, -50%); display: grid; place-items: center; }
+.busk-wells i { position: absolute; width: 150%; height: 150%; opacity: 0; background: radial-gradient(closest-side, var(--soft) 14%, var(--accent) 34%, transparent 92%); }
+.busk-wells b { position: relative; font-weight: 700; font-size: calc(var(--key) * var(--u)); line-height: 1; text-shadow: 0 0 calc(5 * var(--u)) var(--shade); }
+.busk-wells span { position: absolute; top: 91%; white-space: nowrap; color: var(--soft); text-shadow: 0 1px calc(4 * var(--u)) var(--shade); }
+
+.busk-say {
+  left: calc(-180 * var(--u)); width: calc(360 * var(--u)); top: calc(35 * var(--u)); height: calc(47 * var(--u)); display: grid; place-items: center; text-align: center;
+  text-shadow: 0 1px calc(3 * var(--u)) var(--shade), 0 0 calc(8 * var(--u)) var(--shade); line-height: 1.04; text-wrap: balance;
+}
+.busk-say.word { color: var(--soft); font-weight: 700; font-size: calc(var(--word) * var(--u)); }
+
+/* The lid in the neck: the money */
+.busk-lid { left: calc(262 * var(--u)); top: calc(-32 * var(--u)); width: calc(258 * var(--u)); height: calc(64 * var(--u)); padding: 0 calc(12 * var(--u)); display: flex; align-items: center; justify-content: center; gap: calc(12 * var(--u)); text-shadow: 0 1px calc(5 * var(--u)) var(--shade); }
+.busk-lid strong { direction: ltr; font-weight: 700; font-size: calc(var(--money) * var(--u)); line-height: 1; }
+.busk-lid div { white-space: nowrap; }
+.busk-lid span { display: block; }
+.busk-lid .row { color: var(--soft); }
+.busk-lid .row:empty { display: none; }
+[data-mode="choose"] .busk-lid :is(strong, .row) { display: none; }
+[data-mode="choose"] .busk-lid div, [data-mode="result"] .busk-lid div { white-space: normal; text-align: center; }
+
+/* A leather label on the neck: time left and how to stop */
+.busk-label { left: calc(214 * var(--u)); width: calc(366 * var(--u)); top: calc(61 * var(--u)); display: flex; justify-content: center; }
+.busk-label p { padding: calc(5 * var(--u)) calc(16 * var(--u)) calc(7 * var(--u)); text-align: center; white-space: nowrap; background: var(--leather); border-radius: calc(7 * var(--u)); outline: 1px dashed var(--stitch); outline-offset: calc(-4 * var(--u)); box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, .5); }
+.busk-label span { display: block; }
+.busk-label bdi { display: inline-block; min-width: 2.1em; color: var(--soft); font-variant-numeric: tabular-nums; }
+
+.busk-tip { left: calc(-438 * var(--u)); width: calc(200 * var(--u)); top: calc(-20 * var(--u)); text-align: center; direction: ltr; font-weight: 700; font-size: calc(46 * var(--u)); line-height: 1; opacity: 0; }
+
+/* Before the song: a paper tag on each string */
+.busk-styles { direction: ltr; }
+.busk-styles span { position: absolute; transform: translate(-50%, -50%); padding: calc(6 * var(--u)) calc(15 * var(--u)) calc(9 * var(--u)); white-space: nowrap; font-weight: 700; font-size: calc(23 * var(--u)); color: var(--ink); background: var(--paper); border-radius: calc(4 * var(--u)); box-shadow: 0 calc(3 * var(--u)) calc(7 * var(--u)) rgba(0, 0, 0, .55); }
+
+@media (prefers-reduced-motion: reduce) { #busk { animation: none; } .busk-shoes img { transition: none; } }

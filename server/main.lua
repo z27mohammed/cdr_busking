@@ -1,6 +1,6 @@
 lib.locale()
 
----@type table<number, { instrument: string, started: number, coords: vector3, caseNet?: number, notes: number }>
+---@type table<number, { instrument: string, started: number, start: number, notes: number, coords: vector3, caseNet?: number }>
 local sessions = {}
 local lastSong = {}
 
@@ -25,7 +25,8 @@ local function notify(src, msg, kind)
     TriggerClientEvent('ox_lib:notify', src, { title = locale('title'), description = msg, type = kind or 'inform' })
 end
 
-local function clearSession(src)
+--- over: the song was played to its end. Returns what was heard and seen of it on the street
+local function clearSession(src, over)
     local s = sessions[src]
     if not s then return end
     if s.caseNet then
@@ -37,53 +38,81 @@ local function clearSession(src)
     end
     sessions[src] = nil
     Player(src).state:set('cdrBusking', nil, true)
+    return Hearing.End(src, over == true)
 end
+Hearing.Expired = clearSession
 
--- Whole number from a client. NaN and infinity count as 0: NaN passes every < and > check.
+--- A whole number between 0 and a million, or nil. Everything a player's game sends goes through here: 0/0 would pass every comparison.
 local function whole(v)
-    v = tonumber(v) or 0
-    if v ~= v or v == math.huge or v == -math.huge then return 0 end
-    return math.floor(v)
+    v = type(v) == 'number' and v == v and v >= 0 and v <= 1000000 and math.floor(v) or nil
+    return v
 end
 
--- The case is deleted when the song ends, so nothing else may be registered as one
-local function isCase(ent)
-    local model = GetEntityModel(ent) & 0xffffffff
-    return model == joaat(Config.Case.model) & 0xffffffff
-        or model == joaat(Config.Case.fallback or 'prop_ld_case_01') & 0xffffffff
-end
-
--- Upper bound of notes a chart can contain (2 notes per beat max)
+-- Upper bound of notes a chart from another script can contain (2 notes per beat). Such charts have a tempo of their own, so a slower Config.Song does not lower it
 local function maxNotes()
-    return math.ceil(Config.Song.duration * Config.Song.bpm / 60 * 2)
+    return math.ceil(Config.Song.duration * math.max(104, tonumber(Config.Song.bpm) or 104) / 60 * 2)
 end
 
-lib.callback.register('cdr_busking:start', function(src, instrument)
-    if not getInstrument(instrument) then return false, 'bad_instrument' end
+--- What will be played: a chart from another script, checked, or a song of our own from a seed. nil = can't be played
+local function chooseSong(opts)
+    opts = type(opts) == 'table' and opts or {}
+    local style = type(opts.style) == 'string' and Song.Styles[opts.style] and opts.style or nil
+    if opts.chart ~= nil then
+        local chart = Song.Clean(opts.chart, Config.Song.duration, maxNotes())
+        if not chart then return end
+        local wire = { chart = chart, style = style }
+        if opts.chords ~= nil then
+            wire.chords = Song.CleanChords(opts.chords, opts.beat, Config.Song.duration)
+            if not wire.chords then return end
+            wire.beat = opts.beat
+        end
+        return wire
+    end
+    if not style or not Song.Styles[style].tunes then style = Config.Styles[math.random(#Config.Styles)] end
+    return { seed = math.random(1, 2147483646), style = style }
+end
+
+--- The reasons of this script not to let somebody play here and now
+local function refuse(src, instrument)
+    if type(instrument) ~= 'string' or not getInstrument(instrument) then return 'bad_instrument' end
     local now = os.time()
     if sessions[src] then
         -- self-heal: a client that never reported back (NUI crash, lost callback) must not block busking forever
-        if now - sessions[src].started < Config.Song.duration + 30 then return false, 'already' end
+        if now - sessions[src].started < Config.Song.duration + 30 then return 'already' end
         clearSession(src)
     end
-
     local left = (lastSong[src] or 0) + Config.Cooldown - now
-    if left > 0 then return false, 'cooldown', left end
-
+    if left > 0 then return 'cooldown', left end
     local ped = GetPlayerPed(src)
-    if ped == 0 then return false, 'error' end
-    local coords = GetEntityCoords(ped)
-    if inNoBuskZone(coords) then return false, 'zone' end
+    if ped == 0 then return 'error' end
+    if inNoBuskZone(GetEntityCoords(ped)) then return 'zone' end
+end
+
+-- Asked before the player chooses a style, so that nobody chooses for nothing. Checks of other scripts are only asked at the start, once.
+lib.callback.register('cdr_busking:may', function(src, instrument)
+    local reason, extra = refuse(src, instrument)
+    return not reason, reason, extra
+end)
+
+lib.callback.register('cdr_busking:start', function(src, instrument, opts)
+    local reason, extra = refuse(src, instrument)
+    if reason then return false, reason, extra end
+    local wire = chooseSong(opts)
+    if not wire then return false, 'invalid' end
+    local coords = GetEntityCoords(GetPlayerPed(src))
 
     for i = 1, #startChecks do
-        local ok, allowed, reason = pcall(startChecks[i].fn, src, instrument, coords)
-        if ok and allowed == false then return false, reason or 'error' end
+        local ok, allowed, why = pcall(startChecks[i].fn, src, instrument, coords)
+        if ok and allowed == false then return false, why or 'error' end
     end
+    if sessions[src] then return false, 'already' end -- a check of another script may have waited
 
-    sessions[src] = { instrument = instrument, started = now, coords = coords }
+    wire.instrument = instrument
+    sessions[src] = { instrument = instrument, started = os.time(), coords = coords, notes = #Song.Make(wire, Song.Options).lead }
+    sessions[src].start = Hearing.Begin(src, wire, coords, type(opts) == 'table' and opts.startAt or nil)
     Player(src).state:set('cdrBusking', instrument, true)
     TriggerEvent('cdr_busking:songStarted', src, instrument, coords)
-    return true, math.random(1, 2147483646)
+    return true, wire
 end)
 
 -- The client reports the case the moment it exists for him; it can reach the server a little later
@@ -99,37 +128,45 @@ end
 RegisterNetEvent('cdr_busking:registerCase', function(netId)
     local src = source
     local s = sessions[src]
-    if not s or s.caseNet or s.caseWait or type(netId) ~= 'number' then return end
+    if not s or s.caseNet or s.caseWait or not whole(netId) then return end
     s.caseWait = true
     local ent = waitForEntity(netId)
     s.caseWait = nil
     if not ent or sessions[src] ~= s then return end   -- never came, or the song is over
     if #(GetEntityCoords(ent) - s.coords) > 3.0 then return end
-    if not isCase(ent) or Entity(ent).state.cdrBusker then return end   -- a case, and not someone else's
+    -- the case is deleted when the song ends, so it has to be one
+    local model = GetEntityModel(ent) & 0xffffffff
+    if model ~= joaat(Config.Case.model) & 0xffffffff and model ~= joaat(Config.Case.fallback or 'prop_ld_case_01') & 0xffffffff then return end
+    if Entity(ent).state.cdrBusker then return end   -- it already belongs to someone
     s.caseNet = netId
     Entity(ent).state:set('cdrBusker', src, true)
+end)
+
+-- Three misses in a row: the busker has lost the song. Two hits in a row: he has found it again. Only this is told to those who listen.
+RegisterNetEvent('cdr_busking:lost', function(lost)
+    if sessions[source] and type(lost) == 'boolean' then Hearing.Lost(source, lost) end
 end)
 
 lib.callback.register('cdr_busking:finish', function(src, result)
     local s = sessions[src]
     if not s then return false end
 
-    local elapsed = os.time() - s.started
+    local played = GetGameTimer() - s.start
+    if played < 0 then played = (os.time() - s.started) * 1000 end -- the timer of the server begins again after 24 days
     local ped = GetPlayerPed(src)
     local moved = ped ~= 0 and #(GetEntityCoords(ped) - s.coords) or 999.0
-    clearSession(src)
+    local early = played < Config.Song.duration * 1000 - 2000
+    local seen = clearSession(src, not early)
     lastSong[src] = os.time()
 
     if type(result) ~= 'table' then return false end
-    if elapsed < Config.Song.duration - 2 then return false, 'early' end
-    if moved > Config.MaxMoveDistance then return false, 'moved' end
+    if early then return false, 'early' end
+    if moved > Config.MaxMoveDistance or seen and seen.moved then return false, 'moved' end
 
-    local perfect = whole(result.perfect)
-    local good = whole(result.good)
-    local miss = whole(result.miss)
-    local crowd = whole(result.crowd)
+    local perfect, good, miss, crowd = whole(result.perfect), whole(result.good), whole(result.miss), whole(result.crowd) or 0
+    if not perfect or not good or not miss then return false, 'invalid' end
     local total = perfect + good + miss
-    if perfect < 0 or good < 0 or miss < 0 or total == 0 or total > maxNotes() then return false, 'invalid' end
+    if total ~= s.notes or seen and miss < seen.falls * 3 then return false, 'invalid' end -- every note of the song was hit or missed
     crowd = math.max(0, math.min(crowd, Config.Crowd.max))
 
     local accuracy = (perfect + good * 0.5) / total
@@ -141,9 +178,8 @@ lib.callback.register('cdr_busking:finish', function(src, result)
     end
     tip = math.floor(math.max(Config.Tips.min, math.min(Config.Tips.max, tip)))
 
-    if tip > 0 then
-        Bridge.AddMoney(src, Config.Tips.account, tip)
-    end
+    -- the framework can refuse the money (or there is none): then the player is not told he got it
+    if tip > 0 and not Bridge.AddMoney(src, Config.Tips.account, tip) then tip = 0 end
     info.tip = tip
     TriggerEvent('cdr_busking:songFinished', src, info)
     return true, tip, math.floor(accuracy * 100)
@@ -158,11 +194,11 @@ lib.callback.register('cdr_busking:stop', function(src)
 end)
 
 lib.callback.register('cdr_busking:tip', function(src, caseNet, amount)
-    if not Config.PlayerTips.enabled then return false end
-    amount = whole(amount)
-    if amount < Config.PlayerTips.min or amount > Config.PlayerTips.max then return false, 'amount' end
+    if not Config.PlayerTips.enabled or not whole(caseNet) then return false end
+    amount = whole(tonumber(amount)) or 0
+    if amount <= 0 or amount < Config.PlayerTips.min or amount > Config.PlayerTips.max then return false, 'amount' end
 
-    local ent = NetworkGetEntityFromNetworkId(caseNet or 0)
+    local ent = NetworkGetEntityFromNetworkId(caseNet)
     if ent == 0 or not DoesEntityExist(ent) then return false end
     local busker = Entity(ent).state.cdrBusker
     if not busker or busker == src then return false end
@@ -173,7 +209,10 @@ lib.callback.register('cdr_busking:tip', function(src, caseNet, amount)
     if ped == 0 or #(GetEntityCoords(ped) - GetEntityCoords(ent)) > Config.PlayerTips.maxDistance then return false end
 
     if not Bridge.RemoveMoney(src, 'cash', amount) then return false, 'broke' end
-    Bridge.AddMoney(busker, 'cash', amount)
+    if not Bridge.AddMoney(busker, 'cash', amount) then
+        Bridge.AddMoney(src, 'cash', amount)   -- the busker could not take it: back to the giver
+        return false
+    end
     notify(busker, locale('got_tip', amount), 'success')
     TriggerClientEvent('cdr_busking:playerTip', busker, amount)
     return true
@@ -230,6 +269,9 @@ local function vecTable(v, default)
     return { x = v.x or v[1] or 0.0, y = v.y or v[2] or 0.0, z = v.z or v[3] or 0.0 }
 end
 
+local VOICES = { guitar = true, electric = true, bass = true, drums = true }
+local PRO = { bass = 'bass', bongos = 'drums' } -- Busking Pro up to 1.1.2 knows no voices yet
+
 --- Add an instrument at runtime. def = same fields as Config.Instruments entries.
 exports('RegisterInstrument', function(name, def)
     if type(name) ~= 'string' or type(def) ~= 'table' or Config.Instruments[name] then return false end
@@ -238,8 +280,9 @@ exports('RegisterInstrument', function(name, def)
         item = def.item, dict = def.dict, anim = def.anim, prop = def.prop, bone = def.bone or 24818,
         offset = vecTable(def.offset, { x = 0.0, y = 0.0, z = 0.0 }),
         rotation = vecTable(def.rotation, { x = 0.0, y = 0.0, z = 0.0 }),
-        notes = def.notes, wave = def.wave, resource = GetInvokingResource(),
+        notes = def.notes, wave = def.wave, voice = VOICES[def.voice] and def.voice or nil, resource = GetInvokingResource(),
     }
+    if inst.resource == 'cdr_busking_pro' and not inst.voice then inst.voice = PRO[name] end
     extraInstruments[name] = inst
     registerItem(name, inst)
     publishInstruments()
@@ -258,3 +301,8 @@ exports('AddTipModifier', function(fn)
 end)
 
 exports('IsBusking', function(src) return sessions[src] ~= nil end)
+
+if Config.UpdateCheck then
+    -- one line in the console when there is a newer version; asks github.com, nothing else is sent
+    CreateThread(function() pcall(lib.versionCheck, 'z27mohammed/cdr_busking') end)
+end

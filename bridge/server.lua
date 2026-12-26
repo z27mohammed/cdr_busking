@@ -37,8 +37,8 @@ function Bridge.AddMoney(src, account, amount)
     elseif framework == 'esx' then
         local xPlayer = ESX.GetPlayerFromId(src)
         if not xPlayer then return false end
-        xPlayer.addAccountMoney(account == 'cash' and 'money' or 'bank', amount, 'busking')
-        return true
+        -- newer ESX answers false when it refuses the money, older versions answer nothing
+        return xPlayer.addAccountMoney(account == 'cash' and 'money' or 'bank', amount, 'busking') ~= false
     end
     return false
 end
@@ -57,8 +57,7 @@ function Bridge.RemoveMoney(src, account, amount)
         local name = account == 'cash' and 'money' or 'bank'
         local acc = xPlayer.getAccount(name)
         if not acc or acc.money < amount then return false end
-        xPlayer.removeAccountMoney(name, amount, 'busking-tip')
-        return true
+        return xPlayer.removeAccountMoney(name, amount, 'busking-tip') ~= false
     end
     return false
 end
