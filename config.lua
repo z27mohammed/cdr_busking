@@ -1,6 +1,6 @@
 Config = {}
 
--- Language comes from ox_lib: `setr ox:locale "en"` / "it" / "ar" in server.cfg.
+-- Language comes from ox_lib: `setr ox:locale "en"` in server.cfg. There are "en", "it", "ar", "de", "fr", "es", "pt-br", "tr", "pl", "nl".
 
 Config.Command = 'busk'           -- /busk [instrument]  (set false to disable the command)
 Config.VolumeCommand = 'buskvolume'   -- /buskvolume 0-100: every player sets how loud he hears buskers (false = no command)

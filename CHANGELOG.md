@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 (2026-12-28)
+- Seven new languages: Deutsch, Français, Español, Português (Brasil), Türkçe, Polski, Nederlands. Set them with `setr ox:locale`, for example `"de"` or `"pt-br"`.
+- Old config files keep working.
+
 ## 1.1.0
 - Players near a busker hear the song, in time and from his direction. `Config.Hearing` sets range, volume and number, `/buskvolume` is for each player.
 - Songs are new every time and have chords, an accompaniment and an ending. Three styles: ballad, folk, rumba. `/busk [instrument] [style]`, or choose before you play.

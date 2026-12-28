@@ -10,7 +10,7 @@ Grab a guitar, find a busy corner and play. Hit the notes in a rhythm minigame, 
 **Want bands, six hand-made songs and player levels?** That is Busking Pro, the paid add-on for this script: [play a song in your browser](https://z27mohammed.github.io/cedar-demos/busking/).
 
 - **Frameworks:** Qbox, QBCore, ESX (auto-detected)
-- **Languages:** English, Italiano, العربية (full RTL layout; works with any keyboard layout)
+- **Languages:** English, Italiano, العربية (full RTL layout), Deutsch, Français, Español, Português (Brasil), Türkçe, Polski, Nederlands; works with any keyboard layout. German, French, Spanish, Brazilian Portuguese, Turkish, Polish and Dutch are new. Better wording? Tell us on [Discord](https://discord.gg/N7MJxzhPAS)
 - **Dependencies:** [ox_lib](https://github.com/overextended/ox_lib) · optional [ox_target](https://github.com/overextended/ox_target) for player tips
 - **License:** MIT, free
 
@@ -38,7 +38,7 @@ The instruments also work as usable items.
 **[Download cdr_busking.zip](https://github.com/z27mohammed/cdr_busking/releases/latest/download/cdr_busking.zip)** and unpack it.
 
 1. Drop `cdr_busking` in your resources and `ensure cdr_busking` **after** your framework, ox_lib and ox_target.
-2. Language: `setr ox:locale "en"` (or `it`, `ar`) in server.cfg.
+2. Language: `setr ox:locale "en"` (or `it`, `ar`, `de`, `fr`, `es`, `pt-br`, `tr`, `pl`, `nl`) in server.cfg.
 3. (Optional) items: copy `images/*.png` to `ox_inventory/web/images/` and add to ox_inventory `data/items.lua`:
 ```lua
 ['busking_guitar'] = { label = 'Acoustic Guitar', weight = 2500, stack = false, close = true },
