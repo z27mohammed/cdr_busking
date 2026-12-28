@@ -3,6 +3,7 @@ lib.locale()
 ---@type table<number, { instrument: string, started: number, start: number, notes: number, coords: vector3, caseNet?: number }>
 local sessions = {}
 local lastSong = {}
+local gone = {}      -- src -> how many players with this id have left. FiveM for GTAV Enhanced gives the id to the next player
 
 -- Extension API state (see README "For developers")
 local extraInstruments = {}   -- name -> def, added at runtime by other resources
@@ -99,13 +100,13 @@ lib.callback.register('cdr_busking:start', function(src, instrument, opts)
     if reason then return false, reason, extra end
     local wire = chooseSong(opts)
     if not wire then return false, 'invalid' end
-    local coords = GetEntityCoords(GetPlayerPed(src))
+    local coords, was = GetEntityCoords(GetPlayerPed(src)), gone[src]
 
     for i = 1, #startChecks do
         local ok, allowed, why = pcall(startChecks[i].fn, src, instrument, coords)
         if ok and allowed == false then return false, why or 'error' end
     end
-    if sessions[src] then return false, 'already' end -- a check of another script may have waited
+    if sessions[src] or gone[src] ~= was then return false, 'already' end -- a check of another script may have waited
 
     wire.instrument = instrument
     sessions[src] = { instrument = instrument, started = os.time(), coords = coords, notes = #Song.Make(wire, Song.Options).lead }
@@ -171,11 +172,13 @@ lib.callback.register('cdr_busking:finish', function(src, result)
 
     local accuracy = (perfect + good * 0.5) / total
     local tip = Config.Tips.base * accuracy * accuracy * (1 + crowd * Config.Tips.perCrowd)
+    local was = gone[src]
     local info = { instrument = s.instrument, accuracy = accuracy, crowd = crowd, perfect = perfect, good = good, miss = miss, coords = s.coords }
     for i = 1, #tipModifiers do
         local ok, newTip = pcall(tipModifiers[i].fn, src, tip, info)
         if ok and tonumber(newTip) then tip = tonumber(newTip) end
     end
+    if gone[src] ~= was then return false end -- a modifier has waited and the player has left: not to the next one with his id
     tip = math.floor(math.max(Config.Tips.min, math.min(Config.Tips.max, tip)))
 
     -- the framework can refuse the money (or there is none): then the player is not told he got it
@@ -221,6 +224,7 @@ end)
 AddEventHandler('playerDropped', function()
     clearSession(source)
     lastSong[source] = nil
+    gone[source] = (gone[source] or 0) + 1
 end)
 
 local function dropFromResource(list, res)

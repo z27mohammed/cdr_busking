@@ -58,6 +58,9 @@ ESX default inventory: insert both names into the `items` table (`INSERT INTO it
 
 Busking Pro 1.1.2 and add-ons written for 1.0 work without a change.
 
+## FiveM for GTAV Enhanced
+The server side starts and passes our self-tests on FiveM for GTAV Enhanced (server build 182) with Qbox. The part that runs on the player's PC has not been tried there yet. Qbox needs ox_inventory 2.48.3 or newer there.
+
 ## Config
 | Setting | What it does |
 |---|---|

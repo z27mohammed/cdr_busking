@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (2026-12-28)
+- FiveM for GTAV Enhanced gives the id of a player who left to the next one who joins. If another script hooks into cdr_busking and takes its time, that next player could get the song or the tip of the one who left. The script now checks this. Without such a script nothing changes.
+- Old config files keep working.
+
 ## 1.2.0 (2026-12-28)
 - Seven new languages: Deutsch, Français, Español, Português (Brasil), Türkçe, Polski, Nederlands. Set them with `setr ox:locale`, for example `"de"` or `"pt-br"`.
 - Old config files keep working.
