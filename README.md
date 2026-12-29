@@ -124,6 +124,7 @@ exports.cdr_busking:IsBusking()
 
 [![Busking Pro: six songs, up to four players](.github/media/busking-pro.gif)](https://z27mohammed.github.io/cedar-demos/busking/)
 
+- **Free:** [cdr_chat](https://github.com/z27mohammed/cdr_chat), a chat theme with three looks and /me /do /ooc. **[Try it in your browser](https://z27mohammed.github.io/cedar-demos/chat/)**
 - **Free:** [cdr_pocket](https://github.com/z27mohammed/cdr_pocket), a phone game for LB Phone and sd-phone. **[Play it in your browser](https://z27mohammed.github.io/cedar-demos/pocket/)**
 - **Free:** [cdr_skyline](https://github.com/z27mohammed/cdr_skyline), an arcade cabinet game with leaderboards. **[Play it in your browser](https://z27mohammed.github.io/cedar-demos/skyline/)**
 - **Free:** [cdr_loading](https://github.com/z27mohammed/cdr_loading), a loading screen you can play
